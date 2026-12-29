@@ -27,6 +27,7 @@ Asegúrate de subir al menos estos dos archivos en la misma carpeta:
 
 * `index.html`
 * `localizaciones.json`
+* `og-image.jpg` *(si vas a compartir tu sitio)*
 
 *(Si deseas probarla en tu ordenador antes de publicarla, puedes levantar un servidor local sencillo con la extensión **Live Server** de VS Code o ejecutando `python3 -m http.server` en la carpeta del proyecto).*
 
