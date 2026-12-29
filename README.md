@@ -31,7 +31,7 @@ Asegúrate de subir al menos estos dos archivos en la misma carpeta:
 
 *(Si deseas probarla en tu ordenador antes de publicarla, puedes levantar un servidor local sencillo con la extensión **Live Server** de VS Code o ejecutando `python3 -m http.server` en la carpeta del proyecto).*
 
-Se ha preparado un JSON de ejemplo y puede ver el funcionamiento de la aplicación aquí:  [<button>https://javguerra.github.io/atlas-de-localizaciones/</button>](https://javguerra.github.io/atlas-de-localizaciones/)
+Se puede ver el funcionamiento de la aplicación aquí:  [<button>https://javguerra.github.io/atlas-de-localizaciones/</button>](https://javguerra.github.io/atlas-de-localizaciones/) con datos de ejemplo.
 
 ---
 
