@@ -1,0 +1,31 @@
+{
+  "id": "ciudad-aaaa-01",
+  "titulo": "Título de la localización",
+  "descripcion": "Breve descripción dela localización",
+  "imagen": {
+    "url": null,
+    "alt": ""
+  },
+  "realizado": true,
+  "variasVisitas": false,
+  "tipo": "vacaciones",
+  "destacado": false,
+  "ubicacion": {
+    "ciudad": "Nombre de la ciudad",
+    "pais": "Nombre del país",
+    "codigoPais": null,
+    "lat": 0.0,
+    "lng": 0.0
+  },
+  "visitantes": [],
+  "transportes": [],
+  "fechas": {
+    "inicio": null,
+    "fin": null,
+    "aproximada": false
+  },
+  "anotacion": "",
+  "etiquetas": [],
+  "valoracion": 0,
+  "recursoUrl": null
+}

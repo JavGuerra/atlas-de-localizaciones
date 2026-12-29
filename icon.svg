@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+  </defs>
+  <!-- Fondo redondeado igual que el logo del encabezado -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)" />
+  <!-- Chincheta de mapa -->
+  <path d="M32 13c-7.73 0-14 6.27-14 14 0 10.5 14 24 14 24s14-13.5 14-24c0-7.73-6.27-14-14-14z" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="32" cy="27" r="5.5" fill="#ffffff" />
+</svg>

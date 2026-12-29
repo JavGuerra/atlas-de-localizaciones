@@ -1,0 +1,420 @@
+[
+  {
+    "id": "nueva-york-2019-01",
+    "titulo": "Rascacielos y puentes",
+    "descripcion": "Paseos por Manhattan, Brooklyn Bridge y miradores al atardecer",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful%20NYC%20skyline%20(Unsplash).jpg",
+      "alt": "Horizonte de Nueva York al atardecer"
+    },
+    "realizado": true,
+    "variasVisitas": false,
+    "tipo": "vacaciones",
+    "destacado": true,
+    "ubicacion": {
+      "ciudad": "Nueva York",
+      "pais": "Estados Unidos",
+      "codigoPais": "US",
+      "lat": 40.7128,
+      "lng": -74.006
+    },
+    "visitantes": [
+      "Luis",
+      "María"
+    ],
+    "transportes": [
+      "avion",
+      "metro",
+      "pie"
+    ],
+    "fechas": {
+      "inicio": "2019-04-12",
+      "fin": "2019-04-20",
+      "aproximada": false
+    },
+    "anotacion": "Repetir ferry a Staten Island temprano",
+    "etiquetas": [
+      "Arquitectura",
+      "Miradores"
+    ],
+    "valoracion": 9,
+    "recursoUrl": "https://www.nyctourism.com/"
+  },
+  {
+    "id": "londres-2021-01",
+    "titulo": "Otoño junto al Támesis",
+    "descripcion": "Museos, mercados cubiertos y rutas por Westminster",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parliament%20and%20Big%20Ben%20(Unsplash).jpg",
+      "alt": "Big Ben y el Palacio de Westminster en Londres"
+    },
+    "realizado": true,
+    "variasVisitas": false,
+    "tipo": "escapada",
+    "destacado": false,
+    "ubicacion": {
+      "ciudad": "Londres",
+      "pais": "Reino Unido",
+      "codigoPais": "GB",
+      "lat": 51.5074,
+      "lng": -0.1278
+    },
+    "visitantes": [
+      "Luis",
+      "Lucía"
+    ],
+    "transportes": [
+      "avion",
+      "metro",
+      "autobus"
+    ],
+    "fechas": {
+      "inicio": "2021-10-08",
+      "fin": "2021-10-13",
+      "aproximada": false
+    },
+    "anotacion": "Llevar chubasquero ligero",
+    "etiquetas": [
+      "Cultura",
+      "Museos"
+    ],
+    "valoracion": 8,
+    "recursoUrl": null
+  },
+  {
+    "id": "paris-2017-01",
+    "titulo": "Días en París",
+    "descripcion": "Bulevares, librerías del Sena y tardes en Montmartre",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arc_de_Triomphe,_Paris_21_October_2010.jpg",
+      "alt": "Arco del Triunfo en la plaza Charles de Gaulle, París"
+    },
+    "realizado": true,
+    "variasVisitas": false,
+    "tipo": "escapada",
+    "destacado": true,
+    "ubicacion": {
+      "ciudad": "París",
+      "pais": "Francia",
+      "codigoPais": "FR",
+      "lat": 48.8566,
+      "lng": 2.3522
+    },
+    "visitantes": [
+      "Luis",
+      "María",
+      "Lucía"
+    ],
+    "transportes": [
+      "coche",
+      "metro",
+      "pie"
+    ],
+    "fechas": {
+      "inicio": "2017-09-15",
+      "fin": "2017-09-20",
+      "aproximada": false
+    },
+    "anotacion": "Reservar entradas con semanas de margen",
+    "etiquetas": [
+      "Arte",
+      "Gastronomía"
+    ],
+    "valoracion": 9,
+    "recursoUrl": "https://parisjetaime.com/spa/"
+  },
+  {
+    "id": "madrid-2023-01",
+    "titulo": "Encuentros en Madrid",
+    "descripcion": "Parques, exposiciones y tapeo por el centro",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palacio%20Real%20(Madrid)%2024.jpg",
+      "alt": "Palacio Real de Madrid"
+    },
+    "realizado": true,
+    "variasVisitas": true,
+    "tipo": "familia",
+    "destacado": false,
+    "ubicacion": {
+      "ciudad": "Madrid",
+      "pais": "España",
+      "codigoPais": "ES",
+      "lat": 40.4168,
+      "lng": -3.7038
+    },
+    "visitantes": [
+      "Luis",
+      "María",
+      "Lucía",
+      "David"
+    ],
+    "transportes": [
+      "tren",
+      "metro",
+      "pie"
+    ],
+    "fechas": {
+      "inicio": "2015-03-10",
+      "fin": "2025-12-20",
+      "aproximada": true
+    },
+    "anotacion": "Destino habitual de escapadas y visitas familiares",
+    "etiquetas": [
+      "Gastronomía",
+      "Familia",
+      "Cultura"
+    ],
+    "valoracion": 9,
+    "recursoUrl": null
+  },
+  {
+    "id": "roma-2024-01",
+    "titulo": "Semana en Roma",
+    "descripcion": "Ruinas imperiales, fuentes y cenas en Trastevere",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum%2C%20Roma%2C%20Italy%20(Unsplash%205nIk9-7vPaw).jpg",
+      "alt": "Coliseo de Roma"
+    },
+    "realizado": true,
+    "variasVisitas": false,
+    "tipo": "vacaciones",
+    "destacado": true,
+    "ubicacion": {
+      "ciudad": "Roma",
+      "pais": "Italia",
+      "codigoPais": "IT",
+      "lat": 41.9028,
+      "lng": 12.4964
+    },
+    "visitantes": [
+      "Luis",
+      "María"
+    ],
+    "transportes": [
+      "avion",
+      "autobus",
+      "pie"
+    ],
+    "fechas": {
+      "inicio": "2024-03-22",
+      "fin": "2024-03-29",
+      "aproximada": false
+    },
+    "anotacion": "Madrugar para el Foro Romano",
+    "etiquetas": [
+      "Historia",
+      "Gastronomía"
+    ],
+    "valoracion": 9,
+    "recursoUrl": "https://www.turismoroma.it/es"
+  },
+  {
+    "id": "pekin-2018-01",
+    "titulo": "Historia imperial en Pekín",
+    "descripcion": "Patios ceremoniales, hutongs y muralla en los alrededores",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden%20City%20(25737200388).jpg",
+      "alt": "Ciudad Prohibida en Pekín"
+    },
+    "realizado": true,
+    "variasVisitas": false,
+    "tipo": "vacaciones",
+    "destacado": false,
+    "ubicacion": {
+      "ciudad": "Pekín",
+      "pais": "China",
+      "codigoPais": "CN",
+      "lat": 39.9042,
+      "lng": 116.4074
+    },
+    "visitantes": [
+      "Luis"
+    ],
+    "transportes": [
+      "avion",
+      "metro",
+      "taxi"
+    ],
+    "fechas": {
+      "inicio": "2018-09-03",
+      "fin": "2018-09-12",
+      "aproximada": false
+    },
+    "anotacion": "Revisar trámites de visado y mapas offline",
+    "etiquetas": [
+      "Historia",
+      "Cultura"
+    ],
+    "valoracion": 8,
+    "recursoUrl": null
+  },
+  {
+    "id": "tokio-2027-01",
+    "titulo": "Ruta por Tokio",
+    "descripcion": "Barrios iluminados, santuarios y mercados locales",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sensoji_2023.jpg",
+      "alt": "Puerta principal y templo Senso-ji en Asakusa, Tokio"
+    },
+    "realizado": false,
+    "variasVisitas": false,
+    "tipo": "vacaciones",
+    "destacado": true,
+    "ubicacion": {
+      "ciudad": "Tokio",
+      "pais": "Japón",
+      "codigoPais": "JP",
+      "lat": 35.6762,
+      "lng": 139.6503
+    },
+    "visitantes": [
+      "Luis",
+      "María"
+    ],
+    "transportes": [
+      "avion",
+      "tren",
+      "metro"
+    ],
+    "fechas": {
+      "inicio": "2027-10-15",
+      "fin": "2027-10-28",
+      "aproximada": true
+    },
+    "anotacion": "Pendiente de organizar itinerario por distritos",
+    "etiquetas": [
+      "Pendiente",
+      "Cultura",
+      "Gastronomía"
+    ],
+    "valoracion": 0,
+    "recursoUrl": null
+  },
+  {
+    "id": "sidney-2028-01",
+    "titulo": "Bahía y costa de Sídney",
+    "descripcion": "Paseos junto al puerto, ferris y miradores marítimos",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sydney%20Opera%20House%20from%20the%20harbour.jpg",
+      "alt": "Ópera de Sídney desde la bahía"
+    },
+    "realizado": false,
+    "variasVisitas": false,
+    "tipo": "vacaciones",
+    "destacado": false,
+    "ubicacion": {
+      "ciudad": "Sídney",
+      "pais": "Australia",
+      "codigoPais": "AU",
+      "lat": -33.8688,
+      "lng": 151.2093
+    },
+    "visitantes": [
+      "Luis",
+      "María",
+      "David"
+    ],
+    "transportes": [
+      "avion",
+      "ferry",
+      "pie"
+    ],
+    "fechas": {
+      "inicio": "2028-01-12",
+      "fin": "2028-01-25",
+      "aproximada": true
+    },
+    "anotacion": "Pendiente de cuadrar vuelos de larga distancia",
+    "etiquetas": [
+      "Pendiente",
+      "Naturaleza",
+      "Playa"
+    ],
+    "valoracion": 0,
+    "recursoUrl": null
+  },
+  {
+    "id": "buenos-aires-2022-01",
+    "titulo": "Avenidas de Buenos Aires",
+    "descripcion": "Cafés notables, librerías y paseos por San Telmo",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Buenos%20Aires%20-%20Obelisco.jpg",
+      "alt": "Obelisco de Buenos Aires"
+    },
+    "realizado": true,
+    "variasVisitas": false,
+    "tipo": "vacaciones",
+    "destacado": false,
+    "ubicacion": {
+      "ciudad": "Buenos Aires",
+      "pais": "Argentina",
+      "codigoPais": "AR",
+      "lat": -34.6037,
+      "lng": -58.3816
+    },
+    "visitantes": [
+      "Luis",
+      "Lucía"
+    ],
+    "transportes": [
+      "avion",
+      "autobus",
+      "taxi"
+    ],
+    "fechas": {
+      "inicio": "2022-11-04",
+      "fin": "2022-11-14",
+      "aproximada": false
+    },
+    "anotacion": "Volver a recorrer Recoleta con calma",
+    "etiquetas": [
+      "Cultura",
+      "Gastronomía"
+    ],
+    "valoracion": 9,
+    "recursoUrl": null
+  },
+  {
+    "id": "lisboa-2025-01",
+    "titulo": "Miradores y tranvías de Lisboa",
+    "descripcion": "Recorridos por Alfama, Baixa y escapadas cercanas",
+    "imagen": {
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tram%2028%20Lisbon%20Portuguese.jpg",
+      "alt": "Tranvía 28 en Lisboa"
+    },
+    "realizado": true,
+    "variasVisitas": true,
+    "tipo": "escapada",
+    "destacado": false,
+    "ubicacion": {
+      "ciudad": "Lisboa",
+      "pais": "Portugal",
+      "codigoPais": "PT",
+      "lat": 38.7223,
+      "lng": -9.1393
+    },
+    "visitantes": [
+      "Luis",
+      "María",
+      "Lucía"
+    ],
+    "transportes": [
+      "coche",
+      "tranvia",
+      "pie"
+    ],
+    "fechas": {
+      "inicio": "2018-05-01",
+      "fin": "2025-10-12",
+      "aproximada": true
+    },
+    "anotacion": "Varias visitas acumuladas a lo largo de los años",
+    "etiquetas": [
+      "Tranvía",
+      "Miradores",
+      "Gastronomía"
+    ],
+    "valoracion": 10,
+    "recursoUrl": "https://www.visitlisboa.com/es"
+  }
+]

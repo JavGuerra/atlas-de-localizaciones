@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas de localizaciones</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23bg)'/%3E%3Cpath d='M32 13c-7.73 0-14 6.27-14 14 0 10.5 14 24 14 24s14-13.5 14-24c0-7.73-6.27-14-14-14z' fill='%23ef4444' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='27' r='5.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 10;
+    }
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(156, 163, 175, 0.45);
+      border-radius: 9999px;
+    }
+    /* Pin markers */
+    .custom-pin-wrapper {
+      background: transparent;
+      border: none;
+    }
+    .pin-drop {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      border: 2px solid #ffffff;
+      transition: transform 0.15s ease;
+    }
+    .pin-drop:hover {
+      transform: rotate(-45deg) scale(1.12);
+    }
+    .pin-inner {
+      transform: rotate(45deg);
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-star {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      background: #f59e0b;
+      color: #ffffff;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      z-index: 2;
+    }
+    .pin-repeat {
+      position: absolute;
+      top: -8px;
+      left: -6px;
+      background: #0d9488;
+      color: #ffffff;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      z-index: 2;
+    }
+    /* Leaflet popup dark/light theme overrides */
+    .leaflet-popup-content-wrapper {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 290px !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff !important;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      z-index: 30;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff !important;
+    }
+    .leaflet-container a.popup-gallery-btn {
+      color: #ffffff !important;
+      text-decoration: none !important;
+    }
+    .leaflet-container a.popup-gallery-btn:hover {
+      color: #ffffff !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      .leaflet-popup-content-wrapper,
+      .leaflet-popup-tip {
+        background: #1f2937;
+        color: #f3f4f6;
+      }
+      .leaflet-control-layers,
+      .leaflet-bar a {
+        background-color: #1f2937 !important;
+        color: #f3f4f6 !important;
+        border-color: #374151 !important;
+      }
+      .leaflet-control-layers-expanded {
+        background-color: #1f2937 !important;
+        color: #f3f4f6 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-gray-950 dark:text-gray-100 flex flex-col h-screen">
+
+  <!-- Header -->
+  <header role="banner" class="h-14 shrink-0 bg-white dark:bg-gray-900 border-b border-stone-200 dark:border-gray-800 px-4 flex items-center justify-between gap-3 z-30">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="btn-toggle-sidebar"
+        type="button"
+        aria-label="Ocultar panel de localizaciones y filtros"
+        aria-expanded="true"
+        aria-controls="sidebar"
+        title="Ocultar panel de localizaciones y filtros"
+        class="p-2 rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-200 hover:bg-stone-100 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 transition flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+        <span id="toggle-sidebar-label" class="sr-only">Ocultar panel de localizaciones y filtros</span>
+      </button>
+      <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0 text-lg">
+        📍
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Atlas de localizaciones</h1>
+        <p id="header-count" role="status" aria-live="polite" class="text-xs text-stone-500 dark:text-gray-400 truncate">Cargando localizaciones...</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-world-view"
+        type="button"
+        aria-label="Restaurar vista mundial del mapa"
+        title="Restaurar vista mundial del mapa"
+        class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-1.5 shadow-sm">
+        <span>🌐</span>
+        <span class="hidden sm:inline">Vista mundial</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" aria-label="Panel de localizaciones y filtros"
+      class="w-full sm:w-80 md:w-96 shrink-0 bg-white dark:bg-gray-900 border-r border-stone-200 dark:border-gray-800 flex flex-col z-20 transition-all duration-200 ease-in-out absolute sm:static inset-y-0 left-0 shadow-xl sm:shadow-none">
+
+      <!-- Tabs -->
+      <div role="tablist" aria-label="Secciones del panel" class="grid grid-cols-2 border-b border-stone-200 dark:border-gray-800 shrink-0 text-sm font-medium">
+        <button id="tab-list" type="button" role="tab" aria-selected="true" aria-controls="panel-list"
+          class="py-2.5 text-center border-b-2 border-teal-600 text-teal-700 dark:text-teal-400 transition">
+          Localizaciones (<span id="tab-list-count">0</span>)
+        </button>
+        <button id="tab-filters" type="button" role="tab" aria-selected="false" aria-controls="panel-filters"
+          class="py-2.5 text-center border-b-2 border-transparent text-stone-500 dark:text-gray-400 hover:text-stone-800 dark:hover:text-gray-200 transition">
+          Filtros
+        </button>
+      </div>
+
+      <!-- List Panel -->
+      <div id="panel-list" role="tabpanel" aria-labelledby="tab-list" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Sort Bar -->
+        <div class="px-3 py-2 border-b border-stone-200 dark:border-gray-800 bg-stone-50 dark:bg-gray-900/60 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 flex-1 min-w-0">
+            <label for="sort-field" class="text-[11px] font-medium text-stone-500 dark:text-gray-400 shrink-0">Ordenar:</label>
+            <select id="sort-field"
+              class="text-xs rounded-md border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2 py-1 focus:outline-none focus:ring-1 focus:ring-teal-500 flex-1 min-w-0">
+              <option value="fecha">Fecha</option>
+              <option value="titulo">Título</option>
+              <option value="valoracion">Valoración</option>
+            </select>
+          </div>
+          <button id="sort-dir-btn" type="button" title="Cambiar orden ascendente/descendente"
+            class="px-2 py-1 text-xs rounded-md border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-200 hover:bg-stone-100 dark:hover:bg-gray-700 transition shrink-0">
+            ↓ Desc
+          </button>
+        </div>
+
+        <!-- Trips List -->
+        <div id="trips-container" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Filters Panel -->
+      <div id="panel-filters" role="tabpanel" aria-labelledby="tab-filters" class="hidden flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-gray-400">Filtrar localizaciones</span>
+          <button id="btn-clear-filters" type="button"
+            class="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <!-- Estado -->
+        <div>
+          <span class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5">Estado de la localización</span>
+          <div role="group" aria-label="Estado de la localización" class="grid grid-cols-3 rounded-lg border border-stone-300 dark:border-gray-700 overflow-hidden text-xs font-medium">
+            <button type="button" data-estado="todos" class="estado-btn py-1.5 bg-teal-600 text-white transition">Todos</button>
+            <button type="button" data-estado="realizado" class="estado-btn py-1.5 bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-200 hover:bg-stone-100 dark:hover:bg-gray-700 transition">Realizados</button>
+            <button type="button" data-estado="pendiente" class="estado-btn py-1.5 bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-200 hover:bg-stone-100 dark:hover:bg-gray-700 transition">Pendientes</button>
+          </div>
+        </div>
+
+        <!-- Localizaciones destacadas y Varias visitas -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="flex items-center justify-between gap-1.5 p-2.5 rounded-lg border border-stone-200 dark:border-gray-700 bg-stone-50 dark:bg-gray-800/60 cursor-pointer">
+            <span class="text-xs font-medium text-stone-800 dark:text-gray-200 flex items-center gap-1 leading-tight">
+              <span aria-hidden="true">⭐</span> Destacadas
+            </span>
+            <input id="filter-destacado" type="checkbox" class="w-4 h-4 accent-teal-600 rounded shrink-0" />
+          </label>
+          <label class="flex items-center justify-between gap-1.5 p-2.5 rounded-lg border border-stone-200 dark:border-gray-700 bg-stone-50 dark:bg-gray-800/60 cursor-pointer">
+            <span class="text-xs font-medium text-stone-800 dark:text-gray-200 flex items-center gap-1 leading-tight">
+              <span aria-hidden="true">🔁</span> Varias visitas
+            </span>
+            <input id="filter-varias-visitas" type="checkbox" class="w-4 h-4 accent-teal-600 rounded shrink-0" />
+          </label>
+        </div>
+
+        <!-- Tipo y Año -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="filter-tipo" class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">Tipo</label>
+            <select id="filter-tipo" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-anio" class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">Año</label>
+            <select id="filter-anio" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <option value="">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ciudad y País -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="filter-ciudad" class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">Ciudad</label>
+            <select id="filter-ciudad" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-pais" class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">País</label>
+            <select id="filter-pais" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <option value="">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rango de fechas -->
+        <div>
+          <span class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">Rango de fechas (solapamiento)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="filter-fecha-desde" class="block text-[11px] text-stone-500 dark:text-gray-400 mb-0.5">Desde</label>
+              <input id="filter-fecha-desde" type="date" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="filter-fecha-hasta" class="block text-[11px] text-stone-500 dark:text-gray-400 mb-0.5">Hasta</label>
+              <input id="filter-fecha-hasta" type="date" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Visitante y Transporte -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="filter-visitante" class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">Visitante</label>
+            <select id="filter-visitante" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-transporte" class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1">Transporte</label>
+            <select id="filter-transporte" class="w-full text-xs rounded-lg border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-800 dark:text-gray-100 px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <option value="">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Valoración mínima -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="filter-valoracion" class="text-xs font-semibold text-stone-700 dark:text-gray-300">Valoración mínima</label>
+            <span id="filter-valoracion-label" class="text-xs font-semibold text-teal-700 dark:text-teal-400">0 / 10</span>
+          </div>
+          <input id="filter-valoracion" type="range" min="0" max="10" step="1" value="0" class="w-full accent-teal-600" />
+          <div class="flex justify-between text-[10px] text-stone-400 dark:text-gray-500 mt-0.5">
+            <span>0</span><span>5</span><span>10</span>
+          </div>
+        </div>
+
+        <!-- Etiquetas -->
+        <div>
+          <span class="block text-xs font-semibold text-stone-700 dark:text-gray-300 mb-1.5">Etiquetas</span>
+          <div id="filter-etiquetas" role="group" aria-label="Filtrar por etiquetas" class="flex flex-wrap gap-1.5">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Map Container -->
+    <main class="flex-1 relative h-full">
+      <div id="map" role="region" aria-label="Mapa mundial interactivo de localizaciones"></div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================
+    // Utilidades y diccionarios
+    // =========================================================
+    const STORAGE_KEY = 'atlas_localizaciones_estado_v1';
+
+    const toSlug = (texto) =>
+      String(texto || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    const TRANSPORTE_EMOJIS = {
+      avion: '✈️',
+      coche: '🚗',
+      tren: '🚆',
+      autobus: '🚌',
+      barco: '🚢',
+      ferry: '⛴️',
+      crucero: '🛳️',
+      moto: '🏍️',
+      bicicleta: '🚲',
+      autocaravana: '🚐',
+      pie: '🚶',
+      metro: '🚇',
+      tranvia: '🚊',
+      taxi: '🚕',
+      helicoptero: '🚁',
+      globo: '🎈'
+    };
+
+    function getTransporteEmoji(nombre) {
+      return TRANSPORTE_EMOJIS[toSlug(nombre)] || '🧳';
+    }
+
+    function getPinStyle(localizacion) {
+      if (!localizacion.realizado) {
+        return { bg: '#64748b', icon: '🗓️' }; // Pendiente
+      }
+      const tipo = toSlug(localizacion.tipo);
+      switch (tipo) {
+        case 'familia': return { bg: '#0f766e', icon: '👨‍👩‍👧' };
+        case 'vacaciones': return { bg: '#0284c7', icon: '🏖️' };
+        case 'escapada': return { bg: '#7c3aed', icon: '🧭' };
+        case 'trabajo': return { bg: '#d97706', icon: '💼' };
+        default: return { bg: '#0d9488', icon: '📍' };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatFecha(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      if (!y || !m || !d) return iso;
+      return `${d}/${m}/${y}`;
+    }
+
+    function getTripYearRange(localizacion) {
+      const start = localizacion.fechas?.inicio;
+      const end = localizacion.fechas?.fin || start;
+      if (!start) return [];
+      const y1 = parseInt(start.slice(0, 4), 10);
+      const y2 = parseInt(end.slice(0, 4), 10);
+      if (isNaN(y1)) return [];
+      const years = [];
+      for (let y = y1; y <= (isNaN(y2) ? y1 : y2); y++) {
+        years.push(String(y));
+      }
+      return years;
+    }
+
+    // =========================================================
+    // Estado y persistencia en localStorage
+    // =========================================================
+    const defaultState = {
+      layer: 'OSM France',
+      tab: 'list',
+      sidebarOpen: true,
+      sortField: 'fecha',
+      sortDir: 'desc',
+      filters: {
+        estado: 'todos',
+        destacado: false,
+        variasVisitas: false,
+        tipo: '',
+        anio: '',
+        ciudad: '',
+        pais: '',
+        fechaDesde: '',
+        fechaHasta: '',
+        visitante: '',
+        transporte: '',
+        valoracion: 0,
+        etiquetas: []
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          filters: {
+            ...defaultState.filters,
+            ...(parsed.filters || {}),
+            etiquetas: Array.isArray(parsed.filters?.etiquetas) ? parsed.filters.etiquetas : []
+          }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignorar si localStorage no está disponible
+      }
+    }
+
+    let state = loadState();
+    let allTrips = [];
+    let markersById = new Map();
+    let markersLayer = null;
+
+    // =========================================================
+    // Inicialización del mapa y capas (sin API key)
+    // =========================================================
+    const baseLayers = {
+      'OSM France': L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors'
+      }),
+      'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }),
+      'OpenTopoMap': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17,
+        attribution: '&copy; OpenTopoMap &copy; OpenStreetMap contributors'
+      }),
+      'Esri Satélite': L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+        }
+      ),
+      'Esri Calles': L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }
+      )
+    };
+
+    const initialLayerName = baseLayers[state.layer] ? state.layer : 'OSM France';
+    const map = L.map('map', {
+      center: [20, 0],
+      zoom: 2,
+      minZoom: 2,
+      layers: [baseLayers[initialLayerName]]
+    });
+
+    L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
+    markersLayer = L.layerGroup().addTo(map);
+
+    map.on('baselayerchange', (e) => {
+      state.layer = e.name;
+      saveState();
+    });
+
+    // =========================================================
+    // Referencias DOM
+    // =========================================================
+    const elSidebar = document.getElementById('sidebar');
+    const elBtnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+    const elToggleLabel = document.getElementById('toggle-sidebar-label');
+    const elBtnWorldView = document.getElementById('btn-world-view');
+    const elHeaderCount = document.getElementById('header-count');
+    const elTabList = document.getElementById('tab-list');
+    const elTabListCount = document.getElementById('tab-list-count');
+    const elTabFilters = document.getElementById('tab-filters');
+    const elPanelList = document.getElementById('panel-list');
+    const elPanelFilters = document.getElementById('panel-filters');
+    const elSortField = document.getElementById('sort-field');
+    const elSortDirBtn = document.getElementById('sort-dir-btn');
+    const elTripsContainer = document.getElementById('trips-container');
+    const elBtnClearFilters = document.getElementById('btn-clear-filters');
+
+    const elEstadoBtns = document.querySelectorAll('.estado-btn');
+    const elFilterDestacado = document.getElementById('filter-destacado');
+    const elFilterVariasVisitas = document.getElementById('filter-varias-visitas');
+    const elFilterTipo = document.getElementById('filter-tipo');
+    const elFilterAnio = document.getElementById('filter-anio');
+    const elFilterCiudad = document.getElementById('filter-ciudad');
+    const elFilterPais = document.getElementById('filter-pais');
+    const elFilterFechaDesde = document.getElementById('filter-fecha-desde');
+    const elFilterFechaHasta = document.getElementById('filter-fecha-hasta');
+    const elFilterVisitante = document.getElementById('filter-visitante');
+    const elFilterTransporte = document.getElementById('filter-transporte');
+    const elFilterValoracion = document.getElementById('filter-valoracion');
+    const elFilterValoracionLabel = document.getElementById('filter-valoracion-label');
+    const elFilterEtiquetas = document.getElementById('filter-etiquetas');
+
+    // =========================================================
+    // UI: Panel lateral y pestañas
+    // =========================================================
+    function applySidebarState() {
+      const label = state.sidebarOpen
+        ? 'Ocultar panel de localizaciones y filtros'
+        : 'Mostrar panel de localizaciones y filtros';
+      elBtnToggleSidebar.setAttribute('aria-expanded', String(Boolean(state.sidebarOpen)));
+      elBtnToggleSidebar.setAttribute('aria-label', label);
+      elBtnToggleSidebar.setAttribute('title', label);
+      elToggleLabel.textContent = label;
+      elSidebar.setAttribute('aria-hidden', String(!state.sidebarOpen));
+      if (state.sidebarOpen) {
+        elSidebar.classList.remove('-translate-x-full', 'hidden');
+      } else {
+        elSidebar.classList.add('-translate-x-full', 'hidden');
+      }
+      setTimeout(() => map.invalidateSize(), 220);
+    }
+
+    function applyTabState() {
+      const isList = state.tab !== 'filters';
+      elTabList.setAttribute('aria-selected', String(isList));
+      elTabFilters.setAttribute('aria-selected', String(!isList));
+      if (isList) {
+        elPanelList.classList.remove('hidden');
+        elPanelFilters.classList.add('hidden');
+        elTabList.classList.add('border-teal-600', 'text-teal-700', 'dark:text-teal-400');
+        elTabList.classList.remove('border-transparent', 'text-stone-500', 'dark:text-gray-400');
+        elTabFilters.classList.remove('border-teal-600', 'text-teal-700', 'dark:text-teal-400');
+        elTabFilters.classList.add('border-transparent', 'text-stone-500', 'dark:text-gray-400');
+      } else {
+        elPanelList.classList.add('hidden');
+        elPanelFilters.classList.remove('hidden');
+        elTabFilters.classList.add('border-teal-600', 'text-teal-700', 'dark:text-teal-400');
+        elTabFilters.classList.remove('border-transparent', 'text-stone-500', 'dark:text-gray-400');
+        elTabList.classList.remove('border-teal-600', 'text-teal-700', 'dark:text-teal-400');
+        elTabList.classList.add('border-transparent', 'text-stone-500', 'dark:text-gray-400');
+      }
+    }
+
+    function applyEstadoBtnsUI() {
+      elEstadoBtns.forEach((btn) => {
+        const active = btn.dataset.estado === state.filters.estado;
+        btn.setAttribute('aria-pressed', String(active));
+        if (active) {
+          btn.className = 'estado-btn py-1.5 bg-teal-600 text-white transition';
+        } else {
+          btn.className = 'estado-btn py-1.5 bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-200 hover:bg-stone-100 dark:hover:bg-gray-700 transition';
+        }
+      });
+    }
+
+    function applySortUI() {
+      elSortField.value = state.sortField;
+      elSortDirBtn.textContent = state.sortDir === 'asc' ? '↑ Asc' : '↓ Desc';
+    }
+
+    // =========================================================
+    // Sincronización de filtros (Ciudad ↔ País, Año ↔ Fechas)
+    // =========================================================
+    function getAllYearsFromTrips() {
+      const set = new Set();
+      allTrips.forEach((v) => getTripYearRange(v).forEach((y) => set.add(y)));
+      return Array.from(set).sort((a, b) => Number(b) - Number(a));
+    }
+
+    function populateSelect(el, items, currentValue, defaultLabel) {
+      el.innerHTML = `<option value="">${defaultLabel}</option>` +
+        items.map((item) => {
+          const value = typeof item === 'string' ? item : item.value;
+          const label = typeof item === 'string' ? item : item.label;
+          return `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
+        }).join('');
+      if (currentValue && items.some((i) => (typeof i === 'string' ? i : i.value) === currentValue)) {
+        el.value = currentValue;
+      } else {
+        el.value = '';
+      }
+    }
+
+    function syncCityAndCountryOptions() {
+      const selectedCity = state.filters.ciudad;
+      const selectedCountry = state.filters.pais;
+
+      const allCountries = Array.from(
+        new Set(allTrips.map((v) => v.ubicacion?.pais).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, 'es'));
+
+      const allCities = Array.from(
+        new Set(allTrips.map((v) => v.ubicacion?.ciudad).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, 'es'));
+
+      if (selectedCity) {
+        const matchingCountries = Array.from(
+          new Set(allTrips.filter((v) => v.ubicacion?.ciudad === selectedCity).map((v) => v.ubicacion?.pais).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b, 'es'));
+
+        if (matchingCountries.length === 1) {
+          state.filters.pais = matchingCountries[0];
+        } else if (!matchingCountries.includes(state.filters.pais)) {
+          state.filters.pais = '';
+        }
+        populateSelect(elFilterPais, matchingCountries, state.filters.pais, 'Todos');
+      } else {
+        populateSelect(elFilterPais, allCountries, selectedCountry, 'Todos');
+        state.filters.pais = elFilterPais.value;
+      }
+
+      if (state.filters.pais) {
+        const matchingCities = Array.from(
+          new Set(allTrips.filter((v) => v.ubicacion?.pais === state.filters.pais).map((v) => v.ubicacion?.ciudad).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b, 'es'));
+
+        if (selectedCity && !matchingCities.includes(selectedCity)) {
+          state.filters.ciudad = '';
+        }
+        populateSelect(elFilterCiudad, matchingCities, state.filters.ciudad, 'Todas');
+      } else {
+        populateSelect(elFilterCiudad, allCities, state.filters.ciudad, 'Todas');
+      }
+    }
+
+    function syncYearOptionsFromDates() {
+      const d1 = state.filters.fechaDesde;
+      const d2 = state.filters.fechaHasta;
+
+      if (!d1 && !d2) {
+        const years = getAllYearsFromTrips();
+        populateSelect(elFilterAnio, years, state.filters.anio, 'Todos');
+        return;
+      }
+
+      const y1 = parseInt((d1 || d2).slice(0, 4), 10);
+      const y2 = parseInt((d2 || d1).slice(0, 4), 10);
+      const startY = Math.min(y1, y2);
+      const endY = Math.max(y1, y2);
+      const rangeYears = [];
+      for (let y = startY; y <= endY; y++) {
+        rangeYears.push(String(y));
+      }
+      if (!rangeYears.includes(state.filters.anio)) {
+        state.filters.anio = String(startY);
+      }
+      populateSelect(elFilterAnio, rangeYears, state.filters.anio, 'Todos');
+    }
+
+    function handleManualDateChange(changedField) {
+      let desde = elFilterFechaDesde.value;
+      let hasta = elFilterFechaHasta.value;
+
+      if (!desde && !hasta) {
+        state.filters.fechaDesde = '';
+        state.filters.fechaHasta = '';
+        state.filters.anio = '';
+        syncYearOptionsFromDates();
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Si se borra una de las dos fechas, completar con 01-01 o 12-31 del año que persiste
+      if (desde && !hasta) {
+        const y = desde.slice(0, 4);
+        hasta = `${y}-12-31`;
+      } else if (!desde && hasta) {
+        const y = hasta.slice(0, 4);
+        desde = `${y}-01-01`;
+      }
+
+      // Validar que Desde <= Hasta
+      if (desde > hasta) {
+        if (changedField === 'desde') {
+          hasta = desde;
+        } else {
+          desde = hasta;
+        }
+      }
+
+      elFilterFechaDesde.value = desde;
+      elFilterFechaHasta.value = hasta;
+      state.filters.fechaDesde = desde;
+      state.filters.fechaHasta = hasta;
+      state.filters.anio = desde.slice(0, 4);
+      syncYearOptionsFromDates();
+      saveState();
+      renderAll();
+    }
+
+    function populateFilterOptions() {
+      const tipos = Array.from(new Set(allTrips.map((v) => v.tipo).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+      const visitantes = Array.from(new Set(allTrips.flatMap((v) => v.visitantes || []))).sort((a, b) => a.localeCompare(b, 'es'));
+      const transportes = Array.from(new Set(allTrips.flatMap((v) => v.transportes || []))).sort((a, b) => a.localeCompare(b, 'es'));
+
+      populateSelect(elFilterTipo, tipos.map((t) => ({ value: t, label: t.charAt(0).toUpperCase() + t.slice(1) })), state.filters.tipo, 'Todos');
+      populateSelect(elFilterVisitante, visitantes, state.filters.visitante, 'Todos');
+      populateSelect(
+        elFilterTransporte,
+        transportes.map((t) => ({ value: t, label: `${getTransporteEmoji(t)} ${t.charAt(0).toUpperCase() + t.slice(1)}` })),
+        state.filters.transporte,
+        'Todos'
+      );
+
+      syncCityAndCountryOptions();
+      syncYearOptionsFromDates();
+
+      // Etiquetas normalizadas por slug
+      const tagMap = new Map();
+      allTrips.forEach((v) => {
+        (v.etiquetas || []).forEach((tag) => {
+          const slug = toSlug(tag);
+          if (slug && !tagMap.has(slug)) {
+            tagMap.set(slug, tag);
+          }
+        });
+      });
+
+      const sortedTags = Array.from(tagMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+      elFilterEtiquetas.innerHTML = sortedTags.map(([slug, label]) => {
+        const active = state.filters.etiquetas.includes(slug);
+        return `<button type="button" data-tag-slug="${escapeHtml(slug)}"
+          aria-pressed="${active ? 'true' : 'false'}" class="tag-chip px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+            active
+              ? 'bg-teal-600 text-white border-teal-600'
+              : 'bg-stone-100 dark:bg-gray-800 text-stone-700 dark:text-gray-200 border-stone-300 dark:border-gray-700 hover:border-teal-500'
+          }">${escapeHtml(label)}</button>`;
+      }).join('');
+
+      elFilterEtiquetas.querySelectorAll('.tag-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slug = btn.dataset.tagSlug;
+          const idx = state.filters.etiquetas.indexOf(slug);
+          if (idx >= 0) {
+            state.filters.etiquetas.splice(idx, 1);
+          } else {
+            state.filters.etiquetas.push(slug);
+          }
+          populateFilterOptions();
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function syncInputsFromState() {
+      applySidebarState();
+      applyTabState();
+      applyEstadoBtnsUI();
+      applySortUI();
+      elFilterDestacado.checked = Boolean(state.filters.destacado);
+      elFilterVariasVisitas.checked = Boolean(state.filters.variasVisitas);
+      elFilterFechaDesde.value = state.filters.fechaDesde || '';
+      elFilterFechaHasta.value = state.filters.fechaHasta || '';
+      elFilterValoracion.value = state.filters.valoracion || 0;
+      elFilterValoracionLabel.textContent = `${state.filters.valoracion || 0} / 10`;
+    }
+
+    // =========================================================
+    // Filtrado y ordenación
+    // =========================================================
+    function getFilteredAndSortedTrips() {
+      const f = state.filters;
+
+      const filtered = allTrips.filter((v) => {
+        if (f.estado === 'realizado' && !v.realizado) return false;
+        if (f.estado === 'pendiente' && v.realizado) return false;
+        if (f.destacado && !v.destacado) return false;
+        if (f.variasVisitas && !v.variasVisitas) return false;
+        if (f.tipo && v.tipo !== f.tipo) return false;
+        if (f.ciudad && v.ubicacion?.ciudad !== f.ciudad) return false;
+        if (f.pais && v.ubicacion?.pais !== f.pais) return false;
+
+        if (f.anio) {
+          const years = getTripYearRange(v);
+          if (!years.includes(f.anio)) return false;
+        }
+
+        if (f.fechaDesde || f.fechaHasta) {
+          const vStart = v.fechas?.inicio || '';
+          const vEnd = v.fechas?.fin || vStart;
+          if (!vStart) return false;
+          if (f.fechaDesde && vEnd < f.fechaDesde) return false;
+          if (f.fechaHasta && vStart > f.fechaHasta) return false;
+        }
+
+        if (f.visitante && !(v.visitantes || []).includes(f.visitante)) return false;
+        if (f.transporte && !(v.transportes || []).includes(f.transporte)) return false;
+
+        if ((v.valoracion ?? 0) < Number(f.valoracion || 0)) return false;
+
+        if (f.etiquetas.length > 0) {
+          const tripSlugs = (v.etiquetas || []).map(toSlug);
+          const hasAll = f.etiquetas.every((s) => tripSlugs.includes(s));
+          if (!hasAll) return false;
+        }
+
+        return true;
+      });
+
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      filtered.sort((a, b) => {
+        if (state.sortField === 'titulo') {
+          return a.titulo.localeCompare(b.titulo, 'es') * dir;
+        }
+        if (state.sortField === 'valoracion') {
+          return ((a.valoracion ?? 0) - (b.valoracion ?? 0)) * dir;
+        }
+        const da = a.fechas?.inicio || '';
+        const db = b.fechas?.inicio || '';
+        return da.localeCompare(db) * dir;
+      });
+
+      return filtered;
+    }
+
+    // =========================================================
+    // Renderizado de Popups, Chinchetas y Lista
+    // =========================================================
+    function buildCoverHtml(localizacion, heightClass = 'h-36') {
+      const url = localizacion.imagen?.url;
+      const alt = localizacion.imagen?.alt || localizacion.titulo;
+      const pin = getPinStyle(localizacion);
+
+      const badgesHtml = `
+        <div class="absolute bottom-2 left-2 flex items-center gap-1.5 flex-wrap max-w-[calc(100%-1rem)]">
+          ${localizacion.destacado ? '<span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">⭐ Destacado</span>' : ''}
+          ${localizacion.variasVisitas ? '<span class="bg-teal-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">🔁 Varias visitas</span>' : ''}
+          <span class="bg-black/65 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+            ${localizacion.realizado ? '✅ Realizado' : '🗓️ Pendiente'}
+          </span>
+        </div>
+      `;
+
+      if (url) {
+        return `
+          <div class="relative ${heightClass} w-full bg-gradient-to-br from-teal-700 to-cyan-900 overflow-hidden">
+            <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center text-white/90 gap-1">
+              <span class="text-3xl">${pin.icon}</span>
+              <span class="text-xs font-medium">${escapeHtml(localizacion.ubicacion?.ciudad || '')}</span>
+            </div>
+            ${badgesHtml}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="relative ${heightClass} w-full bg-gradient-to-br from-teal-700 to-cyan-900 flex flex-col items-center justify-center text-white/90 gap-1">
+          <span class="text-3xl">${pin.icon}</span>
+          <span class="text-xs font-medium">${escapeHtml(localizacion.ubicacion?.ciudad || '')}</span>
+          ${badgesHtml}
+        </div>
+      `;
+    }
+
+    function buildPopupHtml(localizacion) {
+      const transportesHtml = (localizacion.transportes || [])
+        .map((t) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-200 text-[11px]">${getTransporteEmoji(t)} ${escapeHtml(t)}</span>`)
+        .join('');
+
+      const etiquetasHtml = (localizacion.etiquetas || [])
+        .map((e) => `<span class="px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 text-[10px] font-medium">#${escapeHtml(e)}</span>`)
+        .join('');
+
+      const fechaStr = localizacion.fechas?.inicio
+        ? `${formatFecha(localizacion.fechas.inicio)}${localizacion.fechas.fin ? ' – ' + formatFecha(localizacion.fechas.fin) : ''}${localizacion.fechas.aproximada ? ' (aprox.)' : ''}`
+        : 'Sin fecha';
+
+      return `
+        <div class="font-sans text-stone-800 dark:text-gray-100">
+          ${buildCoverHtml(localizacion, 'h-36')}
+          <div class="p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-bold text-sm leading-tight">${escapeHtml(localizacion.titulo)}</h3>
+                <p class="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
+                  📍 ${escapeHtml(localizacion.ubicacion?.ciudad || '')}, ${escapeHtml(localizacion.ubicacion?.pais || '')}
+                </p>
+              </div>
+              <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                ★ ${localizacion.valoracion ?? 0}/10
+              </span>
+            </div>
+
+            ${localizacion.descripcion ? `<p class="text-xs text-stone-600 dark:text-gray-300 leading-relaxed">${escapeHtml(localizacion.descripcion)}</p>` : ''}
+
+            <div class="text-[11px] space-y-1 text-stone-600 dark:text-gray-300 bg-stone-50 dark:bg-gray-800/70 p-2 rounded-lg">
+              <div><strong>Fecha:</strong> ${escapeHtml(fechaStr)}</div>
+              <div><strong>Visitantes:</strong> ${escapeHtml((localizacion.visitantes || []).join(', ') || '—')}</div>
+              ${localizacion.anotacion ? `<div><strong>Nota:</strong> ${escapeHtml(localizacion.anotacion)}</div>` : ''}
+            </div>
+
+            ${transportesHtml ? `<div class="flex flex-wrap gap-1">${transportesHtml}</div>` : ''}
+            ${etiquetasHtml ? `<div class="flex flex-wrap gap-1">${etiquetasHtml}</div>` : ''}
+
+            ${localizacion.recursoUrl ? `
+              <a href="${escapeHtml(localizacion.recursoUrl)}" target="_blank" rel="noopener noreferrer"
+                class="popup-gallery-btn block w-full text-center text-xs font-semibold py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm">
+                Ver enlace asociado ↗
+              </a>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const trips = getFilteredAndSortedTrips();
+      elHeaderCount.textContent = `Mostrando ${trips.length} de ${allTrips.length} localizaciones`;
+      elTabListCount.textContent = String(trips.length);
+
+      // Chinchetas
+      markersLayer.clearLayers();
+      markersById.clear();
+
+      // Pequeño desplazamiento si hay localizaciones en exactamente las mismas coordenadas
+      const coordCount = new Map();
+
+      trips.forEach((localizacion) => {
+        const lat = Number(localizacion.ubicacion?.lat);
+        const lng = Number(localizacion.ubicacion?.lng);
+        if (isNaN(lat) || isNaN(lng)) return;
+
+        const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+        const count = coordCount.get(key) || 0;
+        coordCount.set(key, count + 1);
+
+        const offsetLat = count > 0 ? lat + (Math.cos(count * 1.4) * 0.12) : lat;
+        const offsetLng = count > 0 ? lng + (Math.sin(count * 1.4) * 0.12) : lng;
+
+        const pin = getPinStyle(localizacion);
+        const icon = L.divIcon({
+          className: 'custom-pin-wrapper',
+          html: `
+            <div style="position:relative; width:34px; height:34px;">
+              ${localizacion.variasVisitas ? '<div class="pin-repeat" title="Varias visitas" aria-label="Varias visitas">🔁</div>' : ''}
+              ${localizacion.destacado ? '<div class="pin-star" title="Destacado" aria-label="Destacado">★</div>' : ''}
+              <div class="pin-drop" style="background:${pin.bg}">
+                <div class="pin-inner">${pin.icon}</div>
+              </div>
+            </div>
+          `,
+          iconSize: [34, 38],
+          iconAnchor: [17, 38],
+          popupAnchor: [0, -34]
+        });
+
+        const marker = L.marker([offsetLat, offsetLng], { icon })
+          .bindPopup(buildPopupHtml(localizacion), { maxWidth: 300 });
+        marker.addTo(markersLayer);
+        markersById.set(localizacion.id, marker);
+      });
+
+      // Lista lateral
+      if (trips.length === 0) {
+        elTripsContainer.innerHTML = `
+          <div class="text-center py-10 px-4 text-stone-500 dark:text-gray-400">
+            <div class="text-3xl mb-2">🧭</div>
+            <p class="text-sm font-medium">No hay localizaciones que coincidan con los filtros.</p>
+          </div>
+        `;
+        return;
+      }
+
+      elTripsContainer.innerHTML = trips.map((v) => {
+        const pin = getPinStyle(v);
+        const year = v.fechas?.inicio ? v.fechas.inicio.slice(0, 4) : '—';
+        const emojis = (v.transportes || []).map(getTransporteEmoji).join(' ');
+        return `
+          <article data-trip-id="${escapeHtml(v.id)}"
+            class="trip-card group rounded-xl border border-stone-200 dark:border-gray-800 bg-white dark:bg-gray-800/70 hover:border-teal-500 dark:hover:border-teal-500 p-3 cursor-pointer transition shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm">${pin.icon}</span>
+                  <h3 class="text-sm font-bold text-stone-900 dark:text-gray-100 truncate group-hover:text-teal-700 dark:group-hover:text-teal-400 transition">
+                    ${escapeHtml(v.titulo)}
+                  </h3>
+                  ${v.destacado ? '<span class="text-amber-500 text-xs" title="Destacado" aria-label="Destacado">★</span>' : ''}
+                  ${v.variasVisitas ? '<span class="text-teal-600 dark:text-teal-400 text-xs" title="Varias visitas" aria-label="Varias visitas">🔁</span>' : ''}
+                </div>
+                <p class="text-xs text-stone-500 dark:text-gray-400 mt-0.5 truncate">
+                  ${escapeHtml(v.ubicacion?.ciudad || '')}, ${escapeHtml(v.ubicacion?.pais || '')}
+                </p>
+              </div>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-200 shrink-0">
+                ${escapeHtml(year)}
+              </span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-[11px] text-stone-500 dark:text-gray-400">
+              <span>${emojis || '—'}</span>
+              <span class="flex items-center gap-2">
+                <span>${v.realizado ? '✅ Realizado' : '🗓️ Pendiente'}</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400">★ ${v.valoracion ?? 0}</span>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      elTripsContainer.querySelectorAll('.trip-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.tripId;
+          const marker = markersById.get(id);
+          if (marker) {
+            map.setView(marker.getLatLng(), Math.max(map.getZoom(), 6), { animate: true });
+            marker.openPopup();
+          }
+        });
+      });
+    }
+
+    // =========================================================
+    // Eventos
+    // =========================================================
+    elBtnToggleSidebar.addEventListener('click', () => {
+      state.sidebarOpen = !state.sidebarOpen;
+      applySidebarState();
+      saveState();
+    });
+
+    elBtnWorldView.addEventListener('click', () => {
+      map.setView([20, 0], 2, { animate: true });
+    });
+
+    elTabList.addEventListener('click', () => {
+      state.tab = 'list';
+      applyTabState();
+      saveState();
+    });
+
+    elTabFilters.addEventListener('click', () => {
+      state.tab = 'filters';
+      applyTabState();
+      saveState();
+    });
+
+    elSortField.addEventListener('change', (e) => {
+      state.sortField = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    elSortDirBtn.addEventListener('click', () => {
+      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      applySortUI();
+      saveState();
+      renderAll();
+    });
+
+    elEstadoBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filters.estado = btn.dataset.estado;
+        applyEstadoBtnsUI();
+        saveState();
+        renderAll();
+      });
+    });
+
+    elFilterDestacado.addEventListener('change', (e) => {
+      state.filters.destacado = e.target.checked;
+      saveState();
+      renderAll();
+    });
+
+    elFilterVariasVisitas.addEventListener('change', (e) => {
+      state.filters.variasVisitas = e.target.checked;
+      saveState();
+      renderAll();
+    });
+
+    elFilterTipo.addEventListener('change', (e) => {
+      state.filters.tipo = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    elFilterAnio.addEventListener('change', (e) => {
+      const year = e.target.value;
+      state.filters.anio = year;
+      if (year) {
+        state.filters.fechaDesde = `${year}-01-01`;
+        state.filters.fechaHasta = `${year}-12-31`;
+      } else {
+        state.filters.fechaDesde = '';
+        state.filters.fechaHasta = '';
+        syncYearOptionsFromDates();
+      }
+      elFilterFechaDesde.value = state.filters.fechaDesde;
+      elFilterFechaHasta.value = state.filters.fechaHasta;
+      saveState();
+      renderAll();
+    });
+
+    elFilterCiudad.addEventListener('change', (e) => {
+      state.filters.ciudad = e.target.value;
+      syncCityAndCountryOptions();
+      saveState();
+      renderAll();
+    });
+
+    elFilterPais.addEventListener('change', (e) => {
+      state.filters.pais = e.target.value;
+      syncCityAndCountryOptions();
+      saveState();
+      renderAll();
+    });
+
+    elFilterFechaDesde.addEventListener('change', () => handleManualDateChange('desde'));
+    elFilterFechaHasta.addEventListener('change', () => handleManualDateChange('hasta'));
+
+    elFilterVisitante.addEventListener('change', (e) => {
+      state.filters.visitante = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    elFilterTransporte.addEventListener('change', (e) => {
+      state.filters.transporte = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    elFilterValoracion.addEventListener('input', (e) => {
+      state.filters.valoracion = Number(e.target.value);
+      elFilterValoracionLabel.textContent = `${state.filters.valoracion} / 10`;
+      saveState();
+      renderAll();
+    });
+
+    elBtnClearFilters.addEventListener('click', () => {
+      state.filters = structuredClone(defaultState.filters);
+      syncInputsFromState();
+      populateFilterOptions();
+      saveState();
+      renderAll();
+    });
+
+    // =========================================================
+    // Carga estricta desde ./localizaciones.json
+    // =========================================================
+    async function init() {
+      syncInputsFromState();
+      try {
+        const res = await fetch('./localizaciones.json', { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${res.statusText})`);
+        }
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error('El contenido de localizaciones.json debe ser un array de localizaciones.');
+        }
+        allTrips = data;
+        populateFilterOptions();
+        renderAll();
+      } catch (err) {
+        elHeaderCount.textContent = 'Error cargando localizaciones.json';
+        elTabListCount.textContent = '0';
+        elTripsContainer.innerHTML = `
+          <div class="p-4 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-xs space-y-2">
+            <p class="font-bold text-sm">No se pudo cargar localizaciones.json</p>
+            <p class="font-mono bg-white/70 dark:bg-black/30 p-2 rounded">${escapeHtml(err.message)}</p>
+            <div class="space-y-1 text-stone-700 dark:text-gray-300 pt-1">
+              <p class="font-semibold">Cómo abrir la web correctamente:</p>
+              <ul class="list-disc pl-4 space-y-0.5">
+                <li>Asegúrate de que <code>localizaciones.json</code> está en la misma carpeta que <code>index.html</code>.</li>
+                <li>Si la abres en local (doble clic / <code>file://</code>), usa un servidor local: extensión <strong>Live Server</strong> o <code>python3 -m http.server</code>.</li>
+                <li>En un hosting o repositorio publicado (GitHub Pages, Netlify, etc.), funcionará automáticamente.</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
